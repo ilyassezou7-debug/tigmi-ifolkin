@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tigmi Ifolkin TV</title>
+<style>html,body{margin:0;height:100%;background:#fef1e0;overflow:hidden;cursor:none}video{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:contain;background:#fef1e0}
+#m{position:fixed;bottom:3%;left:0;right:0;text-align:center;font:600 22px "Segoe UI",Tahoma,sans-serif;color:#0b4f5c}</style></head>
+<body><video id="v" poster="cover.jpg" muted autoplay loop playsinline></video><div id="m">كيتحمل…</div>
+<script>
+// The video is downloaded once and then played from memory, so looping all day uses no internet.
+var v=document.getElementById('v'),m=document.getElementById('m'),started=false,U='tigmi.mp4';v.muted=true;
+function say(t){m.textContent=t;m.style.display=t?'block':'none'}
+function play(){var p=v.play();if(p&&p['catch'])p['catch'](function(){say('ورك على OK باش يبدا الفيديو')})}
+function start(src){if(started)return;started=true;v.src=src;play()}
+v.addEventListener('playing',function(){say('')});
+v.addEventListener('ended',function(){v.currentTime=0;play()});
+v.addEventListener('error',function(){if(v.src.indexOf('blob:')===0){v.src=U;play()}else{say('كنعاودو المحاولة…');setTimeout(function(){v.src=U;play()},8000)}});
+var x=new XMLHttpRequest();x.open('GET',U);x.responseType='blob';
+x.onprogress=function(e){if(!started&&e.lengthComputable)say('كيتحمل… '+Math.round(e.loaded/e.total*100)+'%')};
+x.onload=function(){x.status===200&&x.response?start(URL.createObjectURL(x.response)):start(U)};x.onerror=function(){start(U)};x.send();
+function lock(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen')['catch'](function(){})}catch(e){}}
+function full(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{var p=f.call(d);if(p&&p['catch'])p['catch'](function(){})}catch(e){}}if(started&&v.paused)play();lock()}
+document.addEventListener('click',full);document.addEventListener('keydown',function(e){if(e.keyCode===13||e.keyCode===32)full()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){lock();if(started)play()}});lock();
+</script></body></html>
